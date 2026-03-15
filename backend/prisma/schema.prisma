@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String            @id @default(auto()) @map("_id") @db.ObjectId
+  email        String            @unique
+  username     String
+  passwordHash String
+  avatar       String?
+  createdAt    DateTime          @default(now())
+  books        Book[]
+  readingProgress ReadingProgress[]
+  collections  Collection[]
+  bookmarks    Bookmark[]
+}
+
+model Book {
+  id          String              @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  author      String?
+  description String?
+  coverUrl    String?
+  filePath    String
+  fileType    String
+  fileSize    Int
+  isPublic    Boolean            @default(false)
+  source      String?
+  userId      String
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readingProgress ReadingProgress[]
+  collections  Collection[]
+  bookmarks    Bookmark[]
+  createdAt   DateTime           @default(now())
+
+  @@index([userId])
+}
+
+model ReadingProgress {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String
+  bookId      String
+  currentPage Int      @default(1)
+  cfi         String?
+  progress    Float    @default(0)
+  lastReadAt  DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([userId])
+  @@index([bookId])
+}
+
+model Collection {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String
+  bookId    String
+  name      String   @default("默认收藏")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, bookId])
+  @@index([userId])
+  @@index([bookId])
+}
+
+model Bookmark {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String
+  bookId    String
+  page      Int?
+  cfi       String?
+  content   String?
+  note      String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([bookId])
+}

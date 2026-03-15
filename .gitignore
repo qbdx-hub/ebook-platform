@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+backend/dist/
+
+# Environment files
+.env
+backend/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# Uploads (user content)
+uploads/
+backend/uploads/
+
+# Deploy archives
+*.zip
+deploy-package.zip
+ebook-platform-deploy.zip
+
+# OS files
+.DS_Store
+Thumbs.db
